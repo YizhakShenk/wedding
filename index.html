@@ -26,7 +26,7 @@
     inset: -24px;
     background-image: url('wedding.jpg');
     background-size: cover;
-    background-position: center;
+    background-position: center 20%;
     filter: blur(24px) brightness(0.42);
     z-index: 1;
   }
@@ -35,8 +35,8 @@
     position: fixed;
     inset: 0;
     background-image: url('wedding.jpg');
-    background-size: contain;
-    background-position: center top;
+    background-size: cover;
+    background-position: center 20%;
     background-repeat: no-repeat;
     z-index: 2;
   }
@@ -184,7 +184,7 @@
 
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((diff / 1000 / 60) % 60);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
     const seconds = Math.floor((diff / 1000) % 60);
 
     document.getElementById('days').textContent = String(days).padStart(2, '0');
