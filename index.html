@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>חתונת השנה מרדכי&amp;אסתי הופמן</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body, html {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    background-color: #0d0d0f;
+    color: #ffffff;
+    user-select: none;
+  }
+
+  #bg-blur {
+    position: fixed;
+    inset: -24px;
+    background-image: url('wedding.jpg');
+    background-size: cover;
+    background-position: center;
+    filter: blur(24px) brightness(0.42);
+    z-index: 1;
+  }
+
+  #bg-main {
+    position: fixed;
+    inset: 0;
+    background-image: url('wedding.jpg');
+    background-size: contain;
+    background-position: center top;
+    background-repeat: no-repeat;
+    z-index: 2;
+  }
+
+  #overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(13, 13, 15, 0.15) 0%,
+      rgba(13, 13, 15, 0.05) 42%,
+      rgba(13, 13, 15, 0.88) 68%,
+      rgba(13, 13, 15, 0.98) 100%
+    );
+    z-index: 3;
+  }
+
+  #main-display {
+    position: relative;
+    z-index: 4;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    text-align: center;
+    padding: 24px 16px 36px 16px;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+  }
+
+  #event-title {
+    font-size: clamp(1.6rem, 5vw, 4rem);
+    font-weight: 800;
+    margin-bottom: 18px;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+
+  .timer-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    direction: ltr;
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .time-box {
+    flex: 1 1 72px;
+    max-width: 160px;
+    background: rgba(20, 20, 24, 0.65);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 12px 8px;
+  }
+
+  .time-val {
+    font-size: clamp(1.8rem, 6vw, 4.6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .time-label {
+    font-size: clamp(0.8rem, 2.2vw, 1.15rem);
+    margin-top: 6px;
+    opacity: 0.9;
+    font-weight: 500;
+  }
+
+  #finished-msg {
+    display: none;
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: 768px) {
+    body, html {
+      overflow: hidden;
+      height: 100%;
+    }
+
+    #main-display {
+      height: 100vh;
+      padding: 30px 24px 55px 24px;
+    }
+
+    .timer-grid {
+      gap: 24px;
+    }
+
+    .time-box {
+      padding: 20px 28px;
+      border-radius: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="bg-blur"></div>
+<div id="bg-main"></div>
+<div id="overlay"></div>
+
+<div id="main-display">
+  <div id="event-title">חתונת השנה מרדכי&amp;אסתי הופמן</div>
+
+  <div class="timer-grid" id="timer-grid">
+    <div class="time-box">
+      <div class="time-val" id="days">00</div>
+      <div class="time-label">ימים</div>
+    </div>
+    <div class="time-box">
+      <div class="time-val" id="hours">00</div>
+      <div class="time-label">שעות</div>
+    </div>
+    <div class="time-box">
+      <div class="time-val" id="minutes">00</div>
+      <div class="time-label">דקות</div>
+    </div>
+    <div class="time-box">
+      <div class="time-val" id="seconds">00</div>
+      <div class="time-label">שניות</div>
+    </div>
+  </div>
+
+  <div id="finished-msg">מזל טוב! הגיע הרגע!</div>
+</div>
+
+<script>
+  const targetTime = new Date('2027-03-16T18:00:00').getTime();
+
+  function updateCountdown() {
+    const now = Date.now();
+    const diff = targetTime - now;
+
+    if (diff <= 0) {
+      document.getElementById('timer-grid').style.display = 'none';
+      document.getElementById('finished-msg').style.display = 'block';
+      return;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / 1000 / 60) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById('days').textContent = String(days).padStart(2, '0');
+    document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+  }
+
+  setInterval(updateCountdown, 250);
+  updateCountdown();
+</script>
+</body>
+</html>
