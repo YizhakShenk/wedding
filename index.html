@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171b2a">
-  <title>הספירה לאחור</title>
+  <title>חתונת מרדכי &amp; אסתי</title>
   <style>
     :root {
       color-scheme: dark;
@@ -120,6 +120,86 @@
       .unit { padding-inline: 2px; }
       .label { font-size: 11px; }
     }
+
+    /* ── כפתורי פעולה ── */
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 26px;
+    }
+    .action {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 13px 4px 11px;
+      border: 1px solid rgba(217,189,131,.38);
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.025));
+      color: var(--cream);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color .15s, background .15s, transform .1s;
+    }
+    .action svg {
+      width: 22px; height: 22px;
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .action:active { transform: scale(.97); }
+    .action[aria-expanded="true"] {
+      border-color: var(--gold);
+      background: rgba(217,189,131,.14);
+    }
+    .menu {
+      display: flex;
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .menu[hidden] { display: none; }
+    .menu a, .menu button {
+      appearance: none;
+      flex: 1;
+      padding: 12px 8px;
+      border: 1px solid rgba(217,189,131,.55);
+      border-radius: 12px;
+      background: rgba(217,189,131,.1);
+      color: var(--gold);
+      font: inherit;
+      font-size: 14px;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .menu a:active, .menu button:active { background: rgba(217,189,131,.22); }
+    .action:focus-visible, .menu a:focus-visible, .menu button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px);
+      padding: 10px 18px;
+      border: 1px solid rgba(217,189,131,.55);
+      border-radius: 999px;
+      background: rgba(15,19,31,.96);
+      color: var(--cream);
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
 <body>
@@ -139,8 +219,32 @@
       <div class="ornament"></div>
       <p class="event-date">יום שלישי · ז׳ אדר ב׳ תשפ״ז</p>
       <p class="venue">16.03.2027&nbsp; — &nbsp;היכל רוזנברג</p>
+
+      <div class="actions" role="group" aria-label="פעולות מהירות">
+        <button type="button" class="action" id="navBtn" aria-expanded="false" aria-controls="menu-nav">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          <span>ניווט לאולם</span>
+        </button>
+        <button type="button" class="action" id="calBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13.2v4.6M9.7 15.5h4.6"/></svg>
+          <span>הוסף ליומן</span>
+        </button>
+        <button type="button" class="action" id="shareBtn" aria-expanded="false" aria-controls="menu-share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg>
+          <span>שיתוף</span>
+        </button>
+      </div>
+      <div class="menu" id="menu-nav" hidden>
+        <a id="wazeLink" target="_blank" rel="noopener">Waze</a>
+        <a id="gmapsLink" target="_blank" rel="noopener">Google Maps</a>
+      </div>
+      <div class="menu" id="menu-share" hidden>
+        <a id="waLink" target="_blank" rel="noopener">WhatsApp</a>
+        <button type="button" id="copyBtn">העתק קישור</button>
+      </div>
     </section>
   </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     // 16 במרץ 2027 בשעה 18:00 לפי שעון ישראל
@@ -168,6 +272,115 @@
     }
     updateCountdown();
     setInterval(updateCountdown, 1000);
+
+    // ── פרטי האירוע (כאן משנים כתובת / שעות) ──
+    const EVENT = {
+      title: 'החתונה של מרדכי ואסתי הופמן',
+      venue: 'היכל רוזנברג',
+      // לניווט מדויק יותר אפשר להוסיף עיר/רחוב, למשל: 'היכל רוזנברג, בני ברק'
+      venueQuery: 'היכל רוזנברג',
+      startUtc: '20270316T160000Z', // 18:00 שעון ישראל
+      endUtc:   '20270316T210000Z', // 23:00 שעון ישראל
+      shareUrl: 'https://tinyurl.com/mordechay-esty'
+    };
+
+    const shareText = 'מוזמנים לחתונה של מרדכי ואסתי הופמן\n16.03.2027 · ' + EVENT.venue;
+    const enc = encodeURIComponent;
+
+    // ── ניווט ──
+    document.getElementById('wazeLink').href =
+      'https://waze.com/ul?q=' + enc(EVENT.venueQuery) + '&navigate=yes';
+    document.getElementById('gmapsLink').href =
+      'https://www.google.com/maps/search/?api=1&query=' + enc(EVENT.venueQuery);
+
+    // ── הוסף ליומן: הורדת קובץ ICS ישירות ──
+    const icsEscape = s => s.replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\n/g, '\\n');
+    document.getElementById('calBtn').addEventListener('click', () => {
+      toggleMenu(null);
+      const details = 'מרדכי ואסתי מזמינים אותכם לחגוג איתם.\n' + EVENT.shareUrl;
+      const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Wedding Countdown//HE',
+        'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        'UID:wedding-20270316@countdown',
+        'DTSTAMP:' + stamp,
+        'DTSTART:' + EVENT.startUtc,
+        'DTEND:' + EVENT.endUtc,
+        'SUMMARY:' + icsEscape(EVENT.title),
+        'LOCATION:' + icsEscape(EVENT.venueQuery),
+        'DESCRIPTION:' + icsEscape(details),
+        'BEGIN:VALARM',
+        'TRIGGER:-P1D',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:' + icsEscape(EVENT.title),
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      a.download = 'wedding.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    // ── שיתוף ──
+    document.getElementById('waLink').href =
+      'https://wa.me/?text=' + enc(shareText + '\n' + EVENT.shareUrl);
+
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(EVENT.shareUrl);
+      } catch (e) {
+        const t = document.createElement('textarea');
+        t.value = EVENT.shareUrl;
+        document.body.appendChild(t);
+        t.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        t.remove();
+      }
+      showToast('הקישור הועתק');
+    });
+
+    // ── תפריטי משנה (ניווט + גיבוי לשיתוף), אחד פתוח בכל רגע ──
+    const menus = [
+      { btn: document.getElementById('navBtn'),   menu: document.getElementById('menu-nav') },
+      { btn: document.getElementById('shareBtn'), menu: document.getElementById('menu-share') }
+    ];
+    function toggleMenu(target) {
+      menus.forEach(({ btn, menu }) => {
+        const open = btn === target && menu.hidden;
+        menu.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    }
+    document.getElementById('navBtn').addEventListener('click', e => toggleMenu(e.currentTarget));
+
+    // שיתוף: חלון השיתוף המובנה של המכשיר; אם הדפדפן לא תומך — תפריט WhatsApp / העתקה
+    const shareBtn = document.getElementById('shareBtn');
+    shareBtn.addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: EVENT.title, text: shareText, url: EVENT.shareUrl });
+        } catch (e) { /* המשתמש ביטל */ }
+        return;
+      }
+      toggleMenu(shareBtn);
+    });
   </script>
 
 </body>
