@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171b2a">
-  <title>חתונת מרדכי &amp; אסתי</title>
+  <title>חתונת השנה מרדכי &amp; אסתי</title>
   <style>
     :root {
       color-scheme: dark;
@@ -200,6 +200,176 @@
       transition: opacity .2s, transform .2s;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  
+    /* ── גלריית 100 הימים ── */
+    .daily-btn {
+      width: 100%;
+      margin: 18px auto 18px;
+      padding: 13px 18px;
+      border: 1px solid rgba(217,189,131,.55);
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.025));
+      color: var(--cream);
+      font: inherit;
+      font-size: 15px;
+      line-height: 1.4;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .daily-btn small {
+      display: block;
+      margin-top: 3px;
+      color: #d6cbb8;
+      font-size: 12px;
+      font-weight: 400;
+    }
+    .daily-btn:active { background: rgba(217,189,131,.16); }
+    .daily-gal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      background: #171b2a;
+      color: var(--cream);
+      padding-top: env(safe-area-inset-top,0px);
+      padding-bottom: env(safe-area-inset-bottom,0px);
+    }
+    .daily-gal.on { display: flex; }
+    .daily-gal-head, .daily-grid {
+      width: 100%;
+      max-width: 520px;
+      margin-inline: auto;
+    }
+    .daily-gal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(217,189,131,.3);
+    }
+    .daily-gal-head h2 { margin: 0; font-size: 20px; font-weight: 500; }
+    .daily-gal-head p { margin: 3px 0 0; font-size: 13px; color: #d6cbb8; }
+    .daily-x {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(217,189,131,.4);
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      font-size: 23px;
+      cursor: pointer;
+    }
+    .daily-grid {
+      --daily-size: calc((min(100vw,520px) - 28px - 24px) / 5);
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 14px 28px;
+      display: grid;
+      grid-template-columns: repeat(5,minmax(0,1fr));
+      grid-auto-rows: var(--daily-size);
+      gap: 6px;
+      align-content: start;
+    }
+    .daily-tile {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 1px solid rgba(217,189,131,.35);
+      border-radius: 10px;
+      background: transparent;
+      color: #d6cbb8;
+      overflow: hidden;
+      cursor: pointer;
+      font: 400 17px/1 Arial,sans-serif;
+    }
+    .daily-tile.open { border-color: var(--gold); color: var(--cream); }
+    .daily-tile.vid { background: rgba(217,189,131,.15); }
+    .daily-tile.today { box-shadow: 0 0 0 2px var(--gold); }
+    .daily-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .daily-tile .daily-in {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .daily-tile .daily-n {
+      position: absolute;
+      top: 4px;
+      inset-inline-start: 4px;
+      padding: 0 6px;
+      border-radius: 8px;
+      background: rgba(0,0,0,.6);
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .daily-tile .daily-lock { opacity: .6; display: flex; }
+    .daily-toast {
+      position: absolute;
+      inset-inline: 0;
+      margin: auto;
+      width: max-content;
+      max-width: 90%;
+      bottom: calc(22px + env(safe-area-inset-bottom,0px));
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: #171b2a;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+    .daily-toast.on { opacity: 1; transform: none; }
+    .daily-view {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      background: #0a0d16;
+      color: #f1ede6;
+      padding-top: env(safe-area-inset-top,0px);
+      padding-bottom: env(safe-area-inset-bottom,0px);
+    }
+    .daily-view.on { display: flex; }
+    .daily-view .daily-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+    }
+    .daily-view button {
+      border: 1px solid rgba(255,255,255,.3);
+      background: transparent;
+      color: inherit;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font: 400 16px Arial,sans-serif;
+      cursor: pointer;
+    }
+    .daily-view button.daily-x { width: 40px; height: 40px; padding: 0; font-size: 23px; }
+    .daily-view button:disabled { opacity: .35; cursor: default; }
+    .daily-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+    }
+    .daily-stage img, .daily-stage video { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+    .daily-stage .daily-miss { text-align: center; color: #b9bdc9; line-height: 1.7; }
+
   </style>
 </head>
 <body>
@@ -219,6 +389,11 @@
       <div class="ornament"></div>
       <p class="event-date">יום שלישי · ז׳ אדר ב׳ תשפ״ז</p>
       <p class="venue">16.03.2027&nbsp; — &nbsp;היכל רוזנברג</p>
+
+      <button class="daily-btn" id="dailyBtn" type="button">
+        ואף על פי שיתמה-100 עם כל זה אחכה לו.
+        
+      </button>
 
       <div class="actions" role="group" aria-label="פעולות מהירות">
         <button type="button" class="action" id="navBtn" aria-expanded="false" aria-controls="menu-nav">
@@ -245,6 +420,21 @@
     </section>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="daily-gal" id="dailyGal" role="dialog" aria-modal="true" aria-labelledby="dailyGalTitle">
+    <div class="daily-gal-head">
+     
+      <button class="daily-x" id="dailyGalClose" type="button" aria-label="סגירה">×</button>
+    </div>
+    <div class="daily-grid" id="dailyGrid"></div>
+    <div class="daily-toast" id="dailyToast" role="status"></div>
+  </div>
+  <div class="daily-view" id="dailyView" role="dialog" aria-modal="true">
+    <div class="daily-bar"><span id="dailyVTitle"></span><button class="daily-x" id="dailyVClose" type="button" aria-label="סגירה">×</button></div>
+    <div class="daily-stage" id="dailyStage"></div>
+    <div class="daily-bar"><button id="dailyVPrev" type="button">הקודמת</button><button id="dailyVNext" type="button">הבאה</button></div>
+  </div>
+
 
   <script>
     // 16 במרץ 2027 בשעה 18:00 לפי שעון ישראל
@@ -275,7 +465,7 @@
 
     // ── פרטי האירוע (כאן משנים כתובת / שעות) ──
     const EVENT = {
-      title: 'החתונה של מרדכי ואסתי הופמן',
+      title: 'חתונת השנה מרדכי ואסתי הופמן',
       venue: 'היכל רוזנברג',
       // לניווט מדויק יותר אפשר להוסיף עיר/רחוב, למשל: 'היכל רוזנברג, בני ברק'
       venueQuery: 'היכל רוזנברג',
@@ -284,7 +474,7 @@
       shareUrl: 'https://tinyurl.com/mordechay-esty'
     };
 
-    const shareText = 'מוזמנים לחתונה של מרדכי ואסתי הופמן\n16.03.2027 · ' + EVENT.venue;
+    const shareText = 'חתונת השנה מרדכי ואסתי הופמן\n16.03.2027 · ' + EVENT.venue;
     const enc = encodeURIComponent;
 
     // ── ניווט ──
@@ -297,7 +487,7 @@
     const icsEscape = s => s.replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\n/g, '\\n');
     document.getElementById('calBtn').addEventListener('click', () => {
       toggleMenu(null);
-      const details = 'מרדכי ואסתי מזמינים אותכם לחגוג איתם.\n' + EVENT.shareUrl;
+      const details = EVENT.shareUrl;
       const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
       const ics = [
         'BEGIN:VCALENDAR',
@@ -368,7 +558,16 @@
         btn.setAttribute('aria-expanded', String(open));
       });
     }
-    document.getElementById('navBtn').addEventListener('click', e => toggleMenu(e.currentTarget));
+    document.getElementById('navBtn').addEventListener('click', () => {
+      // באנדרואיד geo: מפעיל את חלון הבחירה של המערכת עם אפליקציות
+      // ניווט מותקנות שתומכות בפתיחת מיקום (Waze, מפות, Moovit ועוד).
+      if (/Android/i.test(navigator.userAgent)) {
+        window.location.href = 'geo:0,0?q=' + enc(EVENT.venueQuery);
+      } else {
+        // במכשירים/דפדפנים שאינם Android נשאיר את אפשרויות הניווט באתר.
+        toggleMenu(document.getElementById('navBtn'));
+      }
+    });
 
     // שיתוף: חלון השיתוף המובנה של המכשיר; אם הדפדפן לא תומך — תפריט WhatsApp / העתקה
     const shareBtn = document.getElementById('shareBtn');
@@ -382,6 +581,170 @@
       toggleMenu(shareBtn);
     });
   </script>
+
+
+  <script>
+  /* ── גלריית 100 הימים ── */
+  (function(){
+    // תמונה 1 נפתחת ב־7.12.2026 בחצות (שעון ישראל), תמונה 100 ביום החתונה 16.03.2027
+    var START = new Date("2026-11-07T00:00:00+02:00").getTime();
+    var TOTAL = 100, DAY = 86400000;
+    var BASE = "images/";
+    var EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm", ".mov"];
+    var fileCache = {};
+
+    var $ = function(id){ return document.getElementById(id); };
+    var gal = $("dailyGal"), grid = $("dailyGrid"), view = $("dailyView"), stage = $("dailyStage");
+    var cur = 0, shown = -1, toastT;
+    var LOCK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    var PLAY = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+    function opened(){
+      var d = Math.floor((Date.now() - START) / DAY) + 1;
+      return Math.max(0, Math.min(TOTAL, d));
+    }
+    function file(n){
+      if (!fileCache[n]) {
+        fileCache[n] = (async function(){
+          for (var i = 0; i < EXTENSIONS.length; i++) {
+            var candidate = BASE + n + EXTENSIONS[i];
+            try {
+              var response = await fetch(candidate, { method: "HEAD", cache: "no-store" });
+              if (response.ok) return candidate;
+            } catch (e) {}
+          }
+          return null;
+        })();
+      }
+      return fileCache[n];
+    }
+    function isVid(f){ return /\.(mp4|webm|mov)$/i.test(f); }
+    function label(n){
+      var d = new Date(Date.UTC(2026, 11, 6 + n));
+      return d.getUTCDate() + "." + (d.getUTCMonth() + 1);
+    }
+ 
+    function toast(msg){
+      var t = $("dailyToast");
+      t.textContent = msg;
+      t.classList.add("on");
+      clearTimeout(toastT);
+      toastT = setTimeout(function(){ t.classList.remove("on"); }, 2200);
+    }
+    function tile(n, o){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "daily-tile" + (n <= o ? " open" : "") + (n === o ? " today" : "");
+      if (n <= o){
+        var num = document.createElement("span");
+        num.className = "daily-n"; num.textContent = n;
+        b.setAttribute("aria-label", "פתיחת תמונה " + n);
+        b.appendChild(num);
+        file(n).then(function(f){
+          if (!f || !b.isConnected) return;
+          if (isVid(f)){
+            b.classList.add("vid");
+            b.insertAdjacentHTML("afterbegin", '<span class="daily-in">' + PLAY + "</span>");
+          } else {
+            var im = new Image();
+            im.alt = ""; im.loading = "lazy"; im.src = f;
+            im.onerror = function(){ im.remove(); };
+            b.insertBefore(im, num);
+          }
+        });
+        b.onclick = function(){ show(n); };
+      } else {
+        b.setAttribute("aria-label", "תמונה " + n + " נעולה");
+        b.innerHTML = '<span class="daily-in"><span>' + n + '</span><span class="daily-lock">' + LOCK + "</span></span>";
+        b.onclick = function(){ toast("תמונה " + n + " תיפתח ב־" + label(n)); };
+      }
+      return b;
+    }
+    function render(){
+      var o = opened(); shown = o;
+      grid.textContent = "";
+      for (var n = 1; n <= TOTAL; n++) grid.appendChild(tile(n, o));
+    }
+    function openGal(){
+      render();
+      gal.classList.add("on");
+      document.body.style.overflow = "hidden";
+      var t = grid.querySelector(".today");
+      if (t) t.scrollIntoView({block: "center"});
+    }
+    function closeGal(){
+      gal.classList.remove("on");
+      document.body.style.overflow = "";
+    }
+    function show(n){
+      cur = n;
+      stage.textContent = "";
+      var loading = document.createElement("p");
+      loading.className = "daily-miss";
+      loading.textContent = "טוען...";
+      stage.appendChild(loading);
+      file(n).then(function(f){
+        if (cur !== n || !view.classList.contains("on")) return;
+        stage.textContent = "";
+        if (!f) {
+          var p = document.createElement("p");
+          p.className = "daily-miss";
+          p.textContent = "הקובץ לא נמצא";
+          stage.appendChild(p);
+          return;
+        }
+        var el;
+        if (isVid(f)){
+        el = document.createElement("video");
+        el.controls = true; el.playsInline = true; el.preload = "metadata"; el.src = f;
+      } else {
+        el = new Image(); el.alt = "תמונה " + n; el.src = f;
+      }
+        el.onerror = function(){
+          stage.textContent = "";
+          var p = document.createElement("p");
+          p.className = "daily-miss";
+          p.appendChild(document.createTextNode("הקובץ לא נמצא"));
+          p.appendChild(document.createElement("br"));
+          var label = document.createElement("span");
+          label.dir = "ltr"; label.textContent = f;
+          p.appendChild(label);
+          stage.appendChild(p);
+        };
+        stage.appendChild(el);
+      });
+      $("dailyVTitle").textContent = "תמונה " + n + " מתוך " + TOTAL;
+      $("dailyVPrev").disabled = n <= 1;
+      $("dailyVNext").disabled = n >= opened();
+      view.classList.add("on");
+    }
+    function closeView(){
+      view.classList.remove("on");
+      stage.textContent = "";
+    }
+    function refresh(){
+      var t = sub();
+      $("dailySub").textContent = t;
+      $("dailyGalSub").textContent = t;
+      if (gal.classList.contains("on") && opened() !== shown) render();
+    }
+
+    $("dailyBtn").onclick = openGal;
+    $("dailyGalClose").onclick = closeGal;
+    $("dailyVClose").onclick = closeView;
+    $("dailyVPrev").onclick = function(){ if (cur > 1) show(cur - 1); };
+    $("dailyVNext").onclick = function(){ if (cur < opened()) show(cur + 1); };
+    document.addEventListener("keydown", function(e){
+      if (e.key !== "Escape") return;
+      if (view.classList.contains("on")) closeView();
+      else if (gal.classList.contains("on")) closeGal();
+    });
+
+    refresh();
+    setInterval(refresh, 60000);
+  })();
+  </script>
+
 
 </body>
 </html>
