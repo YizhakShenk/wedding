@@ -798,6 +798,9 @@
     }
 
 
+    // המספור המוצג יורד מ־100 ל־1; שמות הקבצים נשארים 1 עד 100.
+    function displayNum(n){ return TOTAL - n + 1; }
+
     function opened(){
       var d = Math.floor((Date.now() - START) / DAY) + 1;
       return Math.max(0, Math.min(TOTAL, d));
@@ -836,8 +839,8 @@
       b.className = "daily-tile" + (n <= o ? " open" : "") + (n === o ? " today" : "");
       if (n <= o){
         var num = document.createElement("span");
-        num.className = "daily-n"; num.textContent = n;
-        b.setAttribute("aria-label", "פתיחת תמונה " + n);
+        num.className = "daily-n"; num.textContent = displayNum(n);
+        b.setAttribute("aria-label", "פתיחת תמונה " + displayNum(n));
         b.appendChild(num);
         file(n).then(function(f){
           if (!f || !b.isConnected) return;
@@ -856,11 +859,11 @@
         // b.setAttribute("aria-label", "תמונה " + n + " נעולה");
         // b.innerHTML = '<span class="daily-in"><span>' + n + '</span><span class="daily-lock">' + LOCK + "</span></span>";
         // b.onclick = function(){ toast("תמונה " + n + " תיפתח ב־" + label(n)); };
-        b.setAttribute("aria-label", "תמונה " + n + " נעולה — תיפתח ב־" + hebrewDayMonth(n));
+        b.setAttribute("aria-label", "תמונה " + displayNum(n) + " נעולה — תיפתח ב־" + hebrewDayMonth(n));
 b.innerHTML =
-  '<span class="daily-in"><span>' + n + '</span><span class="daily-heb">' + hebrewDayMonth(n) + "</span></span>";
+  '<span class="daily-in"><span>' + displayNum(n) + '</span><span class="daily-heb">' + hebrewDayMonth(n) + "</span></span>";
 b.onclick = function () {
-  toast("תמונה " + n + " תיפתח ב־" + hebrewDayMonth(n) + " (" + label(n) + ")");
+  toast("תמונה " + displayNum(n) + " תיפתח ב־" + hebrewDayMonth(n) + " (" + label(n) + ")");
 };
       }
       return b;
@@ -918,7 +921,7 @@ b.onclick = function () {
         };
         stage.appendChild(el);
       });
-      $("dailyVTitle").textContent = "תמונה " + n + " מתוך " + TOTAL;
+      $("dailyVTitle").textContent = "תמונה " + displayNum(n) + " מתוך " + TOTAL;
       $("dailyVPrev").disabled = n <= 1;
       $("dailyVNext").disabled = n >= opened();
       view.classList.add("on");
