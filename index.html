@@ -311,7 +311,13 @@
       font-size: 12px;
       line-height: 1.5;
     }
-    .daily-tile .daily-lock { opacity: .6; display: flex; }
+    .daily-tile .daily-heb {
+      font-size: 10px;
+      line-height: 1.2;
+      color: #d6cbb8;
+      padding-inline: 2px;
+      text-align: center;
+    }
     .daily-toast {
       position: absolute;
       inset-inline: 0;
@@ -736,8 +742,8 @@
   /* ── גלריית 100 הימים ── */
   (function(){
     // תמונה 1 נפתחת ב־7.12.2026 בחצות (שעון ישראל), תמונה 100 ביום החתונה 16.03.2027
-    var START = new Date("2025-12-07T00:00:00+02:00").getTime();
-    // var START = new Date("2026-12-07T00:00:00+02:00").getTime();
+    //var START = new Date("2026-11-07T00:00:00+02:00").getTime();
+    var START = new Date("2026-12-07T00:00:00+02:00").getTime();
     var TOTAL = 100, DAY = 86400000;
     var BASE = "images/";
     var EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm", ".mov"];
@@ -748,6 +754,46 @@
     var cur = 0, shown = -1, toastT;
     var LOCK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     var PLAY = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    var hebrewDayMonthFmt = new Intl.DateTimeFormat("he-IL-u-ca-hebrew", {
+        timeZone: "Asia/Jerusalem",
+        day: "numeric",
+        month: "long"
+      });
+      var hebrewMonthFmt = new Intl.DateTimeFormat("he-IL-u-ca-hebrew", {
+      timeZone: "Asia/Jerusalem",
+      month: "long"
+    });
+    var hebrewDayNumFmt = new Intl.DateTimeFormat("he-IL-u-ca-hebrew", {
+      timeZone: "Asia/Jerusalem",
+      day: "numeric"
+    });
+
+    function numToGematriaDay(n) {
+      var ones = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+      var tens = ["", "י", "כ", "ל"];
+      var t = Math.floor(n / 10);
+      var o = n % 10;
+
+      if (n === 15) return "ט״ו";
+      if (n === 16) return "ט״ז";
+
+      var letters = (tens[t] || "") + (ones[o] || "");
+      if (letters.length === 1) return letters + "׳";
+      return letters.slice(0, -1) + "״" + letters.slice(-1);
+    }
+
+    function hebrewDayMonth(dayNum) {
+      var unlockMs = START + (dayNum - 1) * DAY;
+      var dateObj = new Date(unlockMs);
+
+      var parts = hebrewDayNumFmt.formatToParts(dateObj);
+      var dayPart = parts.find(function (p) { return p.type === "day"; });
+      var hebDay = Number(dayPart ? dayPart.value : 1);
+
+      var monthName = hebrewMonthFmt.format(dateObj);
+      return numToGematriaDay(hebDay) + " " + monthName;
+    }
+
 
     function opened(){
       var d = Math.floor((Date.now() - START) / DAY) + 1;
@@ -804,9 +850,15 @@
         });
         b.onclick = function(){ show(n); };
       } else {
-        b.setAttribute("aria-label", "תמונה " + n + " נעולה");
-        b.innerHTML = '<span class="daily-in"><span>' + n + '</span><span class="daily-lock">' + LOCK + "</span></span>";
-        b.onclick = function(){ toast("תמונה " + n + " תיפתח ב־" + label(n)); };
+        // b.setAttribute("aria-label", "תמונה " + n + " נעולה");
+        // b.innerHTML = '<span class="daily-in"><span>' + n + '</span><span class="daily-lock">' + LOCK + "</span></span>";
+        // b.onclick = function(){ toast("תמונה " + n + " תיפתח ב־" + label(n)); };
+        b.setAttribute("aria-label", "תמונה " + n + " נעולה — תיפתח ב־" + hebrewDayMonth(n));
+b.innerHTML =
+  '<span class="daily-in"><span>' + n + '</span><span class="daily-heb">' + hebrewDayMonth(n) + "</span></span>";
+b.onclick = function () {
+  toast("תמונה " + n + " תיפתח ב־" + hebrewDayMonth(n) + " (" + label(n) + ")");
+};
       }
       return b;
     }
@@ -873,9 +925,6 @@
       stage.textContent = "";
     }
     function refresh(){
-      var t = sub();
-      $("dailySub").textContent = t;
-      $("dailyGalSub").textContent = t;
       if (gal.classList.contains("on") && opened() !== shown) render();
     }
 
