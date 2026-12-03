@@ -874,6 +874,22 @@ b.onclick = function () {
       grid.textContent = "";
       for (var n = 1; n <= TOTAL; n++) grid.appendChild(tile(n, o));
     }
+    // מצב מנהל דרך Console
+window.כן = function () {
+    document.documentElement.dataset.previewAll = "true";
+    render();
+    console.log("מצב מנהל הופעל בהצלחה");
+};
+
+window.לא = function () {
+    document.documentElement.dataset.previewAll = "false";
+    render();
+    console.log("מצב מנהל כבוי");
+};
+
+console.log("%cהאם להפעיל מצב מנהל?", "font-size:18px; color:blue; font-weight:bold");
+console.log("להפעלת מצב מנהל הקלד: כן()");
+console.log("להשארת מצב רגיל הקלד: לא()");
     function openGal(){
       render();
       gal.classList.add("on");
