@@ -875,13 +875,13 @@ b.onclick = function () {
       for (var n = 1; n <= TOTAL; n++) grid.appendChild(tile(n, o));
     }
     // מצב מנהל דרך Console
-window.כן = function () {
+window["כן"] = function () {
     document.documentElement.dataset.previewAll = "true";
     render();
     console.log("מצב מנהל הופעל בהצלחה");
 };
 
-window.לא = function () {
+window["לא"] = function () {
     document.documentElement.dataset.previewAll = "false";
     render();
     console.log("מצב מנהל כבוי");
