@@ -584,6 +584,8 @@
       { name: 'יום הולדת מרדכי', hebrew: 'ט׳ בטבת', date: '19.12.2026', iso: '2026-12-19' },
       { name: 'יום הולדת אסתי', hebrew: 'ט״ז בשבט', date: '24.1.2027', iso: '2027-01-24' },
       { name: '30 יום קודם החג', hebrew: 'ז׳ באדר א׳', date: '14.2.2027', iso: '2027-02-14' },
+      { name: 'שבת קאפעליטש', hebrew: 'כ"ז באדר א׳', date: '6.3.2027', iso: '2027-03-06' },
+      { name: 'שבת אויפרוף', hebrew: 'ד׳ באדר ב׳', date: '13.3.2027', iso: '2027-03-13' },
       { name: 'חתונה', hebrew: 'ז׳ באדר ב׳', date: '16.3.2027', iso: '2027-03-16', wedding: true }
     ];
     const timelineModal = document.getElementById('timelineModal');
@@ -591,6 +593,7 @@
     function localDay(iso) {
       const [y, m, d] = iso.split('-').map(Number);
       return Date.UTC(y, m - 1, d);
+      
     }
     function renderTimeline() {
       const now = new Date();
