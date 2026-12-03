@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-preview-all="false">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -800,9 +800,12 @@
     function displayNum(n){ return TOTAL - n + 1; }
 
     function opened(){
-      var d = Math.floor((Date.now() - START) / DAY) + 1;
-      return Math.max(0, Math.min(TOTAL, d));
-    }
+    if (document.documentElement.dataset.previewAll === "true")
+        return TOTAL;
+
+    var d = Math.floor((Date.now() - START) / DAY) + 1;
+    return Math.max(0, Math.min(TOTAL, d));
+}
     function file(n){
       if (!fileCache[n]) {
         fileCache[n] = (async function(){
