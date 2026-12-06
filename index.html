@@ -568,7 +568,7 @@
       const minutes = Math.floor(remaining / 60000);
       const seconds = Math.floor((remaining % 60000) / 1000);
 
-      document.getElementById('days').textContent = String(days).padStart(3, '0');
+      document.getElementById('days').textContent = String(days).padStart(2, '0');
       document.getElementById('hours').textContent = pad(hours);
       document.getElementById('minutes').textContent = pad(minutes);
       document.getElementById('seconds').textContent = pad(seconds);
