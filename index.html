@@ -747,7 +747,7 @@
   (function(){
     // תמונה 1 נפתחת ב־7.12.2026 בחצות (שעון ישראל), תמונה 100 ביום החתונה 16.03.2027
      //var START = new Date("2025-12-07T00:00:00+02:00").getTime();
-    var START = new Date("2026-12-06T00:00:00+02:00").getTime();
+    var START = new Date("2026-12-06T18:00:00+02:00").getTime();
     var TOTAL = 100, DAY = 86400000;
     var BASE = "images/";
     var EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm", ".mov"];
@@ -813,7 +813,7 @@
       if (!fileCache[n]) {
         fileCache[n] = (async function(){
           for (var i = 0; i < EXTENSIONS.length; i++) {
-            var candidate = BASE + n + EXTENSIONS[i];
+            var candidate = BASE + displayNum(n) + EXTENSIONS[i];
             try {
               var response = await fetch(candidate, { method: "HEAD", cache: "no-store" });
               if (response.ok) return candidate;
@@ -867,7 +867,7 @@
 b.innerHTML =
   '<span class="daily-in"><span>' + displayNum(n) + '</span><span class="daily-heb">' + hebrewDayMonth(n) + "</span></span>";
 b.onclick = function () {
-  toast("תמונה " + displayNum(n) + " תיפתח ב־" + hebrewDayMonth(n) + " (" + label(n) + ")");
+  toast("תמונה " + displayNum(n) + " תיפתח ב־" + hebrewDayMonth(n) + " בשעה 18:00 (" + label(n) + ")");
 };
       }
       return b;
